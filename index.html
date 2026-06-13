@@ -116,7 +116,7 @@
 <script>
 const DATA = [
 {num:"01", name:"Rekursion",
- concept:`Eine Methode ruft <strong>sich selbst</strong> auf. Braucht 2 Teile: <strong>Basisfall</strong> (Abbruch) + <strong>rekursiver Fall</strong> (Aufruf mit kleinerem Problem).`,
+ concept:`Ein <strong>rekursiver Algorithmus</strong>: eine Methode ruft sich <strong>direkt oder indirekt selbst</strong> auf. Braucht 2 Teile: <strong>Basisfall</strong> (Rekursionsabbruch, ohne weiteren Selbstaufruf) + <strong>rekursiver Fall</strong> (Selbstaufruf mit kleinerem Problem).<br>Beispiele, rekursiv eleganter als iterativ: <strong>Türme von Hanoi</strong>, Fakultät, Fibonacci, binäre Suche.<br>• <strong>Hanoi (n Scheiben):</strong> n−1 Scheiben auf Hilfsstab → größte Scheibe auf Zielstab → n−1 Scheiben vom Hilfsstab auf Zielstab.<br>• <strong>String spiegeln:</strong> Spiegelung(s) = Spiegelung(Rest ohne 1. Zeichen) + 1. Zeichen; Basisfall: leerer String.<br>• <strong>Palindrom-Test:</strong> 1. und letztes Zeichen gleich UND die Mitte ist auch ein Palindrom; Basisfall: Länge 0 oder 1 → true.`,
  items:[
   {q:"Was ist ein rekursiver Algorithmus?", a:`Ein Algorithmus, bei dem eine Methode sich direkt oder indirekt selbst aufruft.`},
   {q:"Welche Bestandteile gehören zu einem rekursiven Algorithmus?", a:`1. Basisfall (Rekursionsabbruch). 2. Rekursiver Fall (Selbstaufruf mit kleinerem Problem).`},
@@ -126,14 +126,14 @@ const DATA = [
   {q:"Zentrale Idee: Palindrom-Test?", a:`1. und letztes Zeichen gleich UND Mitte ist auch ein Palindrom. Basisfall: Länge 0 oder 1 → true.`},
  ]},
 {num:"02", name:"2D-Arrays",
- concept:`<code>new int[3][4]</code> = 3 Zeilen, 4 Spalten (rechteckig).<br>Direkt füllen: <code>{{1,2},{3,4}}</code>`,
+ concept:`Ein <strong>2D-Array</strong> ist eine Tabelle aus Zeilen und Spalten.<br>• Mit gleich großen Unterarrays erzeugen (3 Zeilen, 4 Spalten): <code>int[][] a = new int[3][4];</code><br>• Direkt bei der Erzeugung mit Werten füllen: <code>int[][] a = {{1,2},{3,4}};</code><br>• Als reiner Ausdruck (z. B. Werte 1, 2, 3, 4): <code>new int[][]{{1,2},{3,4}}</code>`,
  items:[
   {q:"Wie erzeugt man ein 2D-int-Array mit gleich großen Unterarrays?", a:`<code>int[][] a = new int[3][4];</code>`},
   {q:"Wie füllt man ein 2D-Array direkt bei Erzeugung mit Werten?", a:`<code>int[][] a = {{1,2},{3,4}};</code>`},
   {q:"Ausdruck für ein 2D-Array mit den Werten 1, 2, 3, 4?", a:`<code>new int[][]{{1,2},{3,4}}</code>`},
  ]},
 {num:"03", name:"Pascal & Binomialkoeffizient",
- concept:`<strong>Binomialkoeffizient</strong> "n über k" = wie viele Möglichkeiten, k aus n zu wählen.<br>Rekursiv: <code>binom(n,k)=binom(n-1,k-1)+binom(n-1,k)</code>, Basisfall k==0 oder n==k → 1.<br><strong>Pascalsches Dreieck</strong> = dreieckige Anordnung dieser Werte; jeder Wert = Summe der zwei darüber.`,
+ concept:`<strong>Binomialkoeffizient</strong> "n über k" = Anzahl der Möglichkeiten, k Elemente aus n auszuwählen. Symbol: große Klammer mit n oben und k unten (z. B. "5 über 2" → 5 oben, 2 unten).<br>Rekursiv: <code>binom(n,k)=binom(n-1,k-1)+binom(n-1,k)</code>; Basisfall k==0 oder n==k → 1.<br><strong>Fakultät</strong> rekursiv: <code>n! = n * (n-1)!</code>; Basisfall <code>0! = 1</code>.<br><strong>Pascalsches Dreieck</strong> = dreieckige Anordnung dieser Binomialkoeffizienten; jeder Wert = Summe der zwei darüberstehenden.`,
  items:[
   {q:"Was ist ein Binomialkoeffizient?", a:`"n über k": Anzahl der Möglichkeiten, k Elemente aus n auszuwählen.`},
   {q:"Wie berechnet man einen Binomialkoeffizienten rekursiv?", a:`<code>binom(n,k)=binom(n-1,k-1)+binom(n-1,k)</code>; Basisfall: k==0 oder n==k → 1.`},
@@ -147,7 +147,7 @@ const DATA = [
   {q:"Was sind die drei Hauptzwecke einer Klasse in Java?", a:`1. Organisationseinheit. 2. Definition eines neuen Datentyps. 3. Blaupause für Objekte.`},
  ]},
 {num:"05", name:"Statisch vs. Instanz",
- concept:`<strong>Statisch</strong> (<code>static</code>): existiert 1× pro Klasse, Zugriff <code>Klasse.x</code>.<br><strong>Instanz</strong>: existiert 1× pro Objekt, Zugriff <code>objekt.x</code>.<br>Instanzvariablen-Name beginnt mit <code>m</code> (member): <code>mAge</code>.<br>Auto-Init: Instanz + statisch ja (int→0, double→0.0, boolean→false, Referenz→null). Lokale Variablen <strong>nein</strong>.`,
+ concept:`<strong>Statisch</strong> (<code>static</code>): existiert 1× pro Klasse, objektunabhängig. <strong>Instanz</strong>: existiert 1× pro Objekt, an das Objekt gebunden.<br><strong>Variablen</strong> — beide auf Klassenebene deklariert (außerhalb der Methoden), statische zusätzlich mit <code>static</code>. Zugriff: statisch <code>Klassenname.variable</code>, Instanz <code>objekt.variable</code> bzw. <code>this.variable</code>. Wahl: <strong>statisch</strong>, wenn der Wert für alle Objekte gleich ist; <strong>Instanz</strong>, wenn jedes Objekt einen eigenen Wert hat.<br>Instanzvariablen heißen auch <strong>Attribut</strong>, <strong>Membervariable</strong> (oder Objektvariable). Namenskonvention: Beginn mit kleinem <code>m</code> (steht für <strong>member</strong>), dann CamelCase, z. B. <code>mName</code>.<br><strong>Auto-Initialisierung</strong> (statisch + Instanz): int→0, double→0.0, boolean→false, Referenztypen→null. <strong>Lokale</strong> Variablen werden <em>nicht</em> automatisch initialisiert.<br><strong>Methoden</strong> — statisch: über die Klasse aufrufbar, kein <code>this</code> (dort nicht verfügbar → Compilerfehler). Instanz: über ein Objekt aufrufbar, hat <code>this</code> → zeigt auf das Objekt, über das die Methode aufgerufen wurde.<br>Beispiel <em>Fraction</em> (Bruch): Zähler/Nenner sind Instanzvariablen, weil jeder Bruch eigene Werte hat (statisch wären sie für alle gleich). Die Setter sind <code>private</code>, damit der Bruch <strong>immutable</strong> bleibt (Werte nur intern setzbar).`,
  items:[
   {q:"Wichtigste Unterschiede: statische Variablen vs. Instanzvariablen?", a:`Statisch: 1× pro Klasse, objektunabhängig. Instanz: 1× pro Objekt, an Objekt gebunden.`},
   {q:"Wo werden statische und Instanzvariablen deklariert?", a:`Beide auf Klassenebene (außerhalb der Methoden). Statische zusätzlich mit <code>static</code>.`},
@@ -166,7 +166,7 @@ const DATA = [
   {q:"Warum sind die Setter von Fraction private?", a:`Damit der Bruch immutable bleibt — Werte nur intern setzbar, nicht von außen.`},
  ]},
 {num:"06", name:"Konstruktoren",
- concept:`Zweck: <strong>Instanzvariablen initialisieren</strong>. Heißt wie die Klasse, kein Rückgabetyp, wird automatisch bei <code>new</code> aufgerufen.<br>Copy-Konstruktor: nimmt Objekt der eigenen Klasse → <code>MyClass(MyClass m)</code>.`,
+ concept:`Zweck: <strong>Instanzvariablen eines neuen Objekts initialisieren</strong>. Drei Unterschiede zu anderen Instanzmethoden: 1. heißt wie die Klasse, 2. hat keinen Rückgabetyp, 3. wird automatisch bei <code>new</code> aufgerufen.<br>• Standard-Konstruktor: <code>public MyClass() { }</code><br>• <strong>Copy-Konstruktor</strong> (erhält ein Objekt der eigenen Klasse, erzeugt ein wertgleiches): <code>public MyClass(MyClass m)</code><br>• Einen anderen Konstruktor derselben Klasse aufrufen: <code>this(...)</code> muss die <strong>erste Anweisung</strong> sein.<br>Definiert man keinen Konstruktor, erzeugt Java automatisch einen <strong>parameterlosen</strong> Standardkonstruktor mit leerem Körper.`,
  items:[
   {q:"Wozu dient ein Konstruktor grundsätzlich?", a:`Zur Initialisierung der Instanzvariablen eines neuen Objekts.`},
   {q:"Drei Unterschiede Konstruktor vs. andere Instanzmethoden?", a:`1. Heißt wie die Klasse. 2. Kein Rückgabetyp. 3. Wird automatisch bei <code>new</code> aufgerufen.`},
@@ -177,20 +177,20 @@ const DATA = [
   {q:"Wann erstellt Java einen Konstruktor und welche Eigenschaften hat er?", a:`Wenn keiner definiert ist: ein parameterloser Standardkonstruktor mit leerem Körper.`},
  ]},
 {num:"07", name:"Kapselung & final",
- concept:`<strong>Kapselung</strong>: Attribute <code>private</code>, Zugriff nur über Getter/Setter.<br><code>final</code> bei Variable = unveränderbar → Konstante.`,
+ concept:`<strong>Kapselung</strong>: Attribute werden <code>private</code> gemacht und sind nur über <strong>Getter/Setter</strong> zugänglich.<br><code>final</code> bei einer Variablen: der Wert kann <strong>nach der Initialisierung nicht mehr geändert</strong> werden → Konstante.`,
  items:[
   {q:"Was versteht man unter Kapselung?", a:`Verbergen von Attributen (<code>private</code>), Zugriff nur über Getter/Setter.`},
   {q:"Wozu dient final bei einer Variablendeklaration?", a:`Der Wert kann nach Initialisierung nicht mehr geändert werden → Konstante.`},
  ]},
 {num:"08", name:"Zugriffsmodifizierer",
- concept:`<code>public</code> = überall · <code>private</code> = nur eigene Klasse · <code>protected</code> = gleiches Paket + Unterklassen.`,
+ concept:`Zugriffsmodifizierer regeln, von wo aus auf eine Variable (oder Methode) <strong>zugegriffen</strong> werden darf:<br>• <code>public</code> = Zugriff von überall.<br>• <code>private</code> = Zugriff nur innerhalb der definierenden Klasse.<br>• <code>protected</code> = Zugriff aus dem gleichen Paket und aus Unterklassen.`,
  items:[
   {q:"Was bewirkt public bei einer Variablen?", a:`Zugriff von überall.`},
   {q:"Was bewirkt private bei einer Variablen?", a:`Zugriff nur innerhalb der definierenden Klasse.`},
   {q:"Was bewirkt protected bei einer Variablen?", a:`Zugriff aus dem gleichen Paket und aus Unterklassen.`},
  ]},
 {num:"09", name:"Polymorphismus",
- concept:`2 Formen: <strong>Compile-Time</strong> = Überladen (gleicher Name, andere Parameterliste). <strong>Runtime</strong> = Überschreiben (gleiche Signatur in Unterklasse) + <code>@Override</code>.`,
+ concept:`Zwei Formen: <strong>Compile-Time</strong> = <strong>Überladen</strong>, <strong>Runtime</strong> = <strong>Überschreiben</strong> (+ dynamisches Binden).<br><strong>Überladen:</strong> mehrere Methoden mit gleichem Namen, die sich in der <strong>Parameterliste</strong> unterscheiden. Ein anderer Rückgabetyp allein reicht <em>nicht</em>.<br><strong>Überschreiben:</strong> eine geerbte Methode wird in der Unterklasse mit gleicher Signatur neu definiert; markiert mit der Annotation <code>@Override</code>.<br><code>@Override</code> lässt den Compiler prüfen, dass wirklich eine geerbte Methode überschrieben wird (erkennt z. B. Tippfehler).`,
  items:[
   {q:"Welche beiden Formen von Polymorphismus gibt es?", a:`Compile-Time (Überladen) und Runtime (Überschreiben).`},
   {q:"Wie wird Compile-Time-Polymorphismus umgesetzt?", a:`Durch Überladen von Methoden.`},
@@ -202,7 +202,7 @@ const DATA = [
   {q:"Wozu dient die Annotation @Override?", a:`Der Compiler prüft, dass wirklich eine geerbte Methode überschrieben wird (erkennt Tippfehler).`},
  ]},
 {num:"10", name:"Vererbung",
- concept:`Neue Klasse übernimmt Attribute/Methoden: <code>class N extends C</code>.<br>Konstruktoren werden <strong>nicht</strong> vererbt. <code>super(...)</code> ruft Oberklassen-Konstruktor auf (erste Anweisung).<br>Alles erbt von <code>Object</code> → daher hat jede Klasse <code>toString</code> + <code>equals</code>.`,
+ concept:`<strong>Vererbung:</strong> eine neue Klasse besitzt automatisch alle Attribute und Methoden einer vorhandenen Klasse und kann sie erweitern. Kopf: <code>class MyClass extends SuperClass</code>.<br>Die vorhandene Klasse heißt <strong>Oberklasse</strong> (Synonyme: Basisklasse, Superklasse). <strong>Konstruktoren werden nicht vererbt.</strong><br><code>super</code> dient zum Zugriff auf Methoden/Variablen der Oberklasse und zum Aufruf ihres Konstruktors; <code>super(...)</code> muss die <strong>erste Anweisung</strong> im Konstruktor sein.<br>Ganz oben in der Vererbungshierarchie (an der Wurzel) steht die Klasse <code>Object</code>, von der jede Klasse direkt oder indirekt erbt. Deshalb besitzt jede Klasse <code>toString</code> (liefert eine String-Darstellung des Objekts) und <code>equals</code> (prüft, ob zwei Objekte wertgleich sind).`,
  items:[
   {q:"Was versteht man unter Vererbung?", a:`Eine neue Klasse besitzt alle Attribute und Methoden einer vorhandenen Klasse und kann sie erweitern.`},
   {q:"Kopf einer Klasse MyClass, die von SuperClass erbt?", a:`<code>class MyClass extends SuperClass</code>`},
@@ -216,7 +216,7 @@ const DATA = [
   {q:"Aufgabe der Methode equals?", a:`Prüft, ob zwei Objekte wertgleich sind.`},
  ]},
 {num:"11", name:"printf · null · Datentyp",
- concept:`<code>printf</code>: 1. Parameter = Formatstring (z. B. <code>"%s %d\\n"</code>), danach beliebig viele Argumente.<br><strong>null</strong>: Wert für Referenzvariablen = "zeigt auf kein Objekt".<br><strong>Datentyp</strong> = Werte (→ Instanzvariablen) + Operationen (→ Methoden). Immutable = nach Erzeugung unveränderbar.`,
+ concept:`<strong>printf</strong>: hat variabel viele Parameter — <strong>mindestens 1</strong>. Der erste ist der <strong>Formatstring</strong> (z. B. <code>"Name: %s, Alter: %d\\n"</code>), danach folgen beliebig viele Argumente, die für die Platzhalter eingesetzt werden.<br><strong>null</strong>: der Wert einer Referenzvariablen, der bedeutet „zeigt auf <strong>kein Objekt</strong>“.<br><strong>Datentyp</strong> = zwei Bestandteile: eine Menge von <strong>Werten</strong> (in Java über Instanzvariablen) + <strong>Operationen</strong> darauf (über Methoden).<br><strong>Immutable</strong> = ein Datentyp, dessen <strong>Objekte</strong> nach der Erzeugung nicht mehr verändert werden können (z. B. String, BigInteger).`,
  items:[
   {q:"Wie sieht der erste Parameter von printf aus?", a:`Ein Formatstring, z. B. <code>"Name: %s, Alter: %d\\n"</code>.`},
   {q:"Wie viele Parameter hat printf?", a:`Variabel: mindestens 1 (Formatstring) + beliebig viele weitere.`},
@@ -225,7 +225,7 @@ const DATA = [
   {q:"Was ist ein immutable Datentyp?", a:`Ein Datentyp, dessen Objekte nach Erzeugung nicht mehr verändert werden können (z. B. String, BigInteger).`},
  ]},
 {num:"12", name:"BigInteger",
- concept:`Für ganze Zahlen <strong>beliebiger Größe</strong> (kein Überlauf), immutable.<br><code>add subtract multiply divide negate mod compareTo signum</code><br><code>valueOf</code> (statisch, aus long), <code>new BigInteger("123")</code> (aus String).`,
+ concept:`<strong>BigInteger</strong>: für ganzzahlige Berechnungen <strong>beliebiger Größe ohne Überlauf</strong>; immutable.<br>Erzeugen: aus einem long mit der <strong>statischen</strong> Methode <code>BigInteger.valueOf(123)</code>, aus einem String mit <code>new BigInteger("123")</code>.<br>Rechnen, immer als Methodenaufruf (Beispiel Addition: <code>a.add(b)</code>):<br>• <code>add</code> = addieren · <code>subtract</code> = subtrahieren · <code>multiply</code> = multiplizieren · <code>divide</code> = dividieren<br>• <code>negate</code> = Vorzeichen wechseln · <code>mod</code> = Rest der ganzzahligen Division<br>• <code>compareTo</code> = zwei Werte vergleichen → liefert negativ (kleiner), 0 (gleich), positiv (größer)<br>• <code>signum</code> = Vorzeichen → liefert −1 (negativ), 0 (null), +1 (positiv)`,
  items:[
   {q:"Wozu dient BigInteger grundsätzlich?", a:`Für ganzzahlige Berechnungen beliebiger Größe ohne Überlauf.`},
   {q:"Ausdruck, der zwei BigInteger addiert?", a:`<code>a.add(b)</code>`},
@@ -239,7 +239,7 @@ const DATA = [
   {q:"Wie erzeugt man aus einem String ein BigInteger?", a:`<code>new BigInteger("123")</code>`},
  ]},
 {num:"13", name:"Aufzählungstypen (Enums)",
- concept:`Datentyp mit endlich vielen festen Werten: <code>enum Color { RED, GREEN }</code>.<br>Konstruktor implizit <strong>private</strong>. Jedes Enum hat: <code>values()</code> (Array aller Werte) + <code>valueOf("RED")</code> (String → Wert).`,
+ concept:`<strong>Aufzählungstyp (enum)</strong>: ein Datentyp mit <strong>endlich vielen vordefinierten Werten</strong>. Beispiel mit zwei Werten: <code>public enum Color { RED, GREEN }</code>.<br>Der Konstruktor eines Enums ist <strong>implizit private</strong>.<br>Jeder Aufzählungstyp besitzt zwei statische Funktionen: <code>values()</code> (liefert ein Array aller Werte) und <code>valueOf(String)</code> (wandelt einen String in den passenden Enum-Wert um, z. B. <code>valueOf("RED")</code>).`,
  items:[
   {q:"Was ist ein Aufzählungstyp?", a:`Ein Datentyp mit endlich vielen vordefinierten Werten.`},
   {q:"Beispiel für einen Aufzählungstyp mit zwei Werten?", a:`<code>public enum Color { RED, GREEN }</code>`},
@@ -254,7 +254,7 @@ const DATA = [
   {q:"Wie addiert, multipliziert und dividiert man zwei Brüche?", a:`Addieren: <code>a/b + c/d = (a·d + b·c)/(b·d)</code><br>Multiplizieren: <code>a/b · c/d = (a·c)/(b·d)</code><br>Dividieren: <code>a/b ÷ c/d = (a·d)/(b·c)</code> (mit Kehrwert multiplizieren)`},
  ]},
 {num:"15", name:"Exceptions",
- concept:`Laufzeitfehler, technisch = Objekte der Klasse <code>Exception</code> (oder Unterklasse). Auslösen = <strong>werfen</strong> (<code>throw</code>).<br><code>try { } catch (Exception e) { }</code> · <code>finally</code> läuft immer.<br><strong>Checked</strong>: erbt von Exception, nicht von RuntimeException → muss behandelt werden. <strong>Unchecked</strong>: erbt von RuntimeException → muss nicht.`,
+ concept:`Eine <strong>Exception</strong> ist ein Fehler, der zur <strong>Laufzeit</strong> auftritt und auf den reagiert werden sollte; technisch ein <strong>Objekt der Klasse Exception</strong> (oder einer Unterklasse). Auslösen heißt <strong>werfen</strong>: <code>throw new Exception("Nachricht");</code><br>Standardreaktion von Java auf eine ungefangene Exception: <strong>Programmabbruch</strong> mit Ausgabe des Stacktrace. <strong>Eskalation</strong> = eine nicht abgefangene Exception wandert im Aufruf-Stack nach oben, bis sie abgefangen wird.<br>Abfangen: <code>try { ... } catch (Exception e) { ... }</code>; ein <strong>finally</strong>-Block läuft in jedem Fall (mit oder ohne Exception).<br><strong>Checked</strong>: erben <em>nicht</em> von RuntimeException → werden zur Compile-Zeit geprüft und <strong>müssen</strong> behandelt werden: entweder abfangen (try-catch) oder mit <code>throws</code> deklarieren, z. B. <code>public void myMethod() throws IOException</code>. Beispiele: <code>IOException</code>, <code>FileNotFoundException</code>, <code>SQLException</code>.<br><strong>Unchecked</strong>: RuntimeException und deren Unterklassen → keine Behandlungspflicht. Beispiele: <code>NullPointerException</code>, <code>ArrayIndexOutOfBoundsException</code>, <code>ArithmeticException</code>.<br>Eigene Exception: von Exception erben → <code>class MyException extends Exception { }</code>.<br>Methoden eines Exception-Objekts: <code>getMessage</code> (liefert den Fehlertext) und <code>printStackTrace</code> (gibt den Aufruf-Stack auf der Konsole aus).`,
  items:[
   {q:"Was versteht man unter einer Exception?", a:`Ein Fehler, der zur Laufzeit auftritt und auf den reagiert werden sollte.`},
   {q:"Was sind Exceptions in Java technisch?", a:`Objekte der Klasse <code>Exception</code> oder einer abgeleiteten Klasse.`},
@@ -275,7 +275,7 @@ const DATA = [
   {q:"Wozu dient printStackTrace?", a:`Gibt den Aufruf-Stack (Fehlerverlauf) auf der Konsole aus.`},
  ]},
 {num:"16", name:"Interfaces & abstrakte Klassen",
- concept:`Beide: nicht instanziierbar, können abstrakte Methoden haben.<br><strong>Interface</strong>: keine Instanzvariablen, kein Konstruktor, mehrere implementierbar. Klasse <em>implementiert</em> es.<br><strong>Abstrakte Klasse</strong>: Instanzvariablen + Konstruktor möglich, nur Einfachvererbung.<br><code>final</code> Klasse = nicht ableitbar.`,
+ concept:`Gemeinsam: beide sind <strong>nicht instanziierbar</strong> und können abstrakte Methoden haben.<br><strong>Interface</strong>: keine Instanzvariablen, kein Konstruktor; eine Klasse kann <strong>mehrere</strong> implementieren. Eine Klasse <strong>implementiert</strong> ein Interface — sie „erbt“ nicht davon (die Aussage „eine Klasse erbt von einem Interface“ ist falsch).<br><strong>Abstrakte Klasse</strong>: kann Instanzvariablen <em>und</em> einen Konstruktor haben; nur Einfachvererbung.<br><strong>Mehrfachvererbung</strong> = von mehreren Klassen gleichzeitig erben. In Java für Klassen <strong>nicht</strong> möglich, aber eine Klasse darf mehrere Interfaces implementieren. Einschränkung: die Interfaces dürfen nicht dieselbe Methode mit <strong>unterschiedlichem Rückgabetyp</strong> deklarieren.<br><code>final</code> bei einer Klasse: die Klasse kann <strong>nicht abgeleitet</strong> werden (keine Unterklassen).`,
  items:[
   {q:"Unterschiede und Gemeinsamkeiten von Interfaces und abstrakten Klassen?", a:`Gemeinsam: nicht instanziierbar, abstrakte Methoden möglich. Interface: keine Instanzvariablen/Konstruktor, mehrere implementierbar. Abstrakte Klasse: Instanzvariablen + Konstruktor, nur Einfachvererbung.`},
   {q:"Was versteht man unter Mehrfachvererbung?", a:`Eine Klasse erbt von mehreren Klassen gleichzeitig.`},
