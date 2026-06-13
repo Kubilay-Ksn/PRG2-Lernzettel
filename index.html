@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRG2 — Aktiv lernen</title>
+<style>
+  :root{
+    --bg:#13151c; --bg2:#181b24; --surface:#1d212c; --surface2:#222735;
+    --ink:#eef0f4; --ink2:#aeb4c2; --ink3:#727a8c;
+    --line:#2c3140; --line2:#3a4254;
+    --recall:#e6a94e; --recall-soft:#3a2f1c;
+    --known:#46c39a; --known-soft:#16352c;
+    --again:#e08a76; --again-soft:#3a2620;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f3f1ea; --bg2:#ece9df; --surface:#ffffff; --surface2:#faf8f2;
+      --ink:#1b1d22; --ink2:#4a4f5a; --ink3:#8a8f9a;
+      --line:#e0ddd2; --line2:#cfccc0;
+      --recall:#b9772a; --recall-soft:#f7ecda;
+      --known:#1d9874; --known-soft:#e2f3ec;
+      --again:#c25c43; --again-soft:#f8e9e4;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 80px}
+  .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px 22px;padding:14px 18px 12px}
+  .top-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto}
+  .brand{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+  .score{font-family:var(--mono);font-size:.82rem;color:var(--ink2)}
+  .score b{color:var(--known);font-size:1rem}
+  .bar{height:5px;background:var(--line);border-radius:99px;margin:10px auto 0;max-width:760px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--known);border-radius:99px;transition:width .4s ease}
+  .head{padding:26px 0 6px}
+  .head h1{font-size:1.55rem;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  .head p{color:var(--ink2);font-size:.92rem;margin-top:7px}
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
+  .chip{font-family:var(--mono);font-size:.74rem;letter-spacing:.02em;padding:6px 12px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:99px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--ink3);color:var(--ink)}
+  .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip .n{opacity:.6;margin-left:5px}
+  .spacer{flex:1}
+  .mini{font-family:var(--mono);font-size:.72rem;color:var(--ink3);background:none;border:none;cursor:pointer;padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+  .mini:hover{color:var(--again)}
+  .cat{margin-top:30px;scroll-margin-top:90px}
+  .cat-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .cat-num{font-family:var(--mono);font-size:.78rem;color:var(--recall);border:1px solid var(--line2);border-radius:7px;padding:3px 8px;flex-shrink:0}
+  .cat-name{font-size:1.12rem;font-weight:650;letter-spacing:-.01em}
+  .cat-prog{font-family:var(--mono);font-size:.72rem;color:var(--ink3);margin-left:auto;flex-shrink:0}
+  .concept{position:relative;background:var(--recall-soft);border:1px solid color-mix(in srgb,var(--recall) 30%,transparent);border-radius:12px;padding:15px;margin-bottom:14px;font-size:.9rem;color:var(--ink)}
+  .concept::before{content:"MERKEN";position:absolute;top:-9px;left:13px;font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;color:var(--recall);background:var(--bg);padding:1px 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--recall) 30%,transparent)}
+  .concept strong{font-weight:700}
+  .card{position:relative;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:11px;margin-bottom:9px;overflow:hidden;transition:.18s}
+  .card.known{border-left-color:var(--known)}
+  .card.again{border-left-color:var(--again)}
+  .q{padding:14px 16px;cursor:pointer;font-size:.95rem;font-weight:550;display:flex;gap:11px;align-items:flex-start}
+  .q:hover{background:var(--surface2)}
+  .q .tag{font-family:var(--mono);font-size:.6rem;flex-shrink:0;margin-top:3px;width:16px;height:16px;border-radius:5px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+  .card.known .q .tag{background:var(--known);border-color:var(--known);color:#fff}
+  .card.again .q .tag{background:var(--again);border-color:var(--again);color:#fff}
+  .q .qt{flex:1}
+  .q .cue{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;color:var(--recall);flex-shrink:0;margin-top:3px;opacity:.85;transition:.15s}
+  .card.open .q .cue{opacity:0}
+  .ans{max-height:0;overflow:hidden;transition:max-height .28s ease}
+  .card.open .ans{max-height:900px}
+  .ans-inner{padding:0 16px 14px 43px;font-size:.9rem;color:var(--ink)}
+  .ans-inner .body{border-top:1px dashed var(--line2);padding-top:11px;color:var(--ink2)}
+  .ans-inner .body strong{color:var(--ink);font-weight:650}
+  code{font-family:var(--mono);font-size:.84em;background:var(--bg2);color:var(--recall);padding:2px 6px;border-radius:5px}
+  .grade{display:flex;gap:8px;margin-top:13px}
+  .gbtn{font-family:var(--mono);font-size:.74rem;letter-spacing:.02em;padding:7px 14px;border-radius:8px;cursor:pointer;border:1px solid var(--line2);background:var(--surface2);color:var(--ink2);transition:.15s}
+  .gbtn.g-known:hover,.gbtn.g-known.sel{background:var(--known-soft);border-color:var(--known);color:var(--known)}
+  .gbtn.g-again:hover,.gbtn.g-again.sel{background:var(--again-soft);border-color:var(--again);color:var(--again)}
+  .empty{text-align:center;color:var(--ink3);font-family:var(--mono);font-size:.82rem;padding:40px 0}
+  .toc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .toc a{font-family:var(--mono);font-size:.7rem;color:var(--ink3);text-decoration:none;border:1px solid var(--line);padding:4px 9px;border-radius:7px;transition:.15s}
+  .toc a:hover{color:var(--recall);border-color:var(--recall)}
+  *:focus-visible{outline:2px solid var(--recall);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:560px){.head h1{font-size:1.3rem}.ans-inner{padding-left:16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-row">
+    <span class="brand">PRG2 · Theorie</span>
+    <span class="score"><b id="s-known">0</b> / <span id="s-total">0</span> sitzt</span>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+</div>
+
+<div class="wrap">
+  <div class="head">
+    <h1>Aktiv lernen statt nur lesen</h1>
+    <p>Erst selbst antworten → dann aufdecken → ehrlich bewerten. Was du auf „Nochmal“ setzt, kannst du oben isoliert üben.</p>
+  </div>
+
+  <div class="filters">
+    <button class="chip on" data-f="all">Alle <span class="n" id="c-all">0</span></button>
+    <button class="chip" data-f="open">Noch offen <span class="n" id="c-open">0</span></button>
+    <button class="chip" data-f="again">Nochmal <span class="n" id="c-again">0</span></button>
+    <span class="spacer"></span>
+    <button class="mini" id="reset">Fortschritt zurücksetzen</button>
+  </div>
+
+  <div class="toc" id="toc"></div>
+  <div id="content"></div>
+  <div class="empty" id="empty" style="display:none">Nichts hier — Filter oben wechseln.</div>
+</div>
+
+<script>
+const DATA = [
+{num:"01", name:"Rekursion",
+ concept:`Eine Methode ruft <strong>sich selbst</strong> auf. Braucht 2 Teile: <strong>Basisfall</strong> (Abbruch) + <strong>rekursiver Fall</strong> (Aufruf mit kleinerem Problem).`,
+ items:[
+  {q:"Was ist ein rekursiver Algorithmus?", a:`Ein Algorithmus, bei dem eine Methode sich direkt oder indirekt selbst aufruft.`},
+  {q:"Welche Bestandteile gehören zu einem rekursiven Algorithmus?", a:`1. Basisfall (Rekursionsabbruch). 2. Rekursiver Fall (Selbstaufruf mit kleinerem Problem).`},
+  {q:"Nennen Sie ein Beispiel, das rekursiv eleganter lösbar ist als iterativ.", a:`Türme von Hanoi (auch: Fakultät, Fibonacci, binäre Suche).`},
+  {q:"Zentrale Idee: Türme von Hanoi?", a:`n−1 Scheiben auf Hilfsstab → größte Scheibe auf Zielstab → n−1 Scheiben vom Hilfsstab auf Zielstab.`},
+  {q:"Zentrale Idee: String spiegeln?", a:`Spiegelung(s) = Spiegelung(Rest ohne 1. Zeichen) + 1. Zeichen. Basisfall: leerer String.`},
+  {q:"Zentrale Idee: Palindrom-Test?", a:`1. und letztes Zeichen gleich UND Mitte ist auch ein Palindrom. Basisfall: Länge 0 oder 1 → true.`},
+ ]},
+{num:"02", name:"2D-Arrays",
+ concept:`<code>new int[3][4]</code> = 3 Zeilen, 4 Spalten (rechteckig).<br>Direkt füllen: <code>{{1,2},{3,4}}</code>`,
+ items:[
+  {q:"Wie erzeugt man ein 2D-int-Array mit gleich großen Unterarrays?", a:`<code>int[][] a = new int[3][4];</code>`},
+  {q:"Wie füllt man ein 2D-Array direkt bei Erzeugung mit Werten?", a:`<code>int[][] a = {{1,2},{3,4}};</code>`},
+  {q:"Ausdruck für ein 2D-Array mit den Werten 1, 2, 3, 4?", a:`<code>new int[][]{{1,2},{3,4}}</code>`},
+ ]},
+{num:"03", name:"Pascal & Binomialkoeffizient",
+ concept:`<strong>Binomialkoeffizient</strong> "n über k" = wie viele Möglichkeiten, k aus n zu wählen.<br>Rekursiv: <code>binom(n,k)=binom(n-1,k-1)+binom(n-1,k)</code>, Basisfall k==0 oder n==k → 1.<br><strong>Pascalsches Dreieck</strong> = dreieckige Anordnung dieser Werte; jeder Wert = Summe der zwei darüber.`,
+ items:[
+  {q:"Was ist ein Binomialkoeffizient?", a:`"n über k": Anzahl der Möglichkeiten, k Elemente aus n auszuwählen.`},
+  {q:"Wie berechnet man einen Binomialkoeffizienten rekursiv?", a:`<code>binom(n,k)=binom(n-1,k-1)+binom(n-1,k)</code>; Basisfall: k==0 oder n==k → 1.`},
+  {q:"Wie berechnet man die Fakultät rekursiv?", a:`<code>n! = n * (n-1)!</code>; Basisfall: <code>0! = 1</code>.`},
+  {q:'Notieren Sie "5 über 2" als mathematisches Symbol.', a:`( <sup>5</sup>/<sub>2</sub> ) — Binomialkoeffizient mit 5 oben und 2 unten in Klammern.`},
+  {q:"Was versteht man unter dem Pascalschen Dreieck?", a:`Dreieckige Anordnung der Binomialkoeffizienten; jeder Wert ist die Summe der beiden darüberstehenden.`},
+ ]},
+{num:"04", name:"Klasse",
+ concept:`Eine Klasse hat drei Rollen: <strong>Organisationseinheit</strong>, <strong>neuer Datentyp</strong>, <strong>Blaupause für Objekte</strong>.`,
+ items:[
+  {q:"Was sind die drei Hauptzwecke einer Klasse in Java?", a:`1. Organisationseinheit. 2. Definition eines neuen Datentyps. 3. Blaupause für Objekte.`},
+ ]},
+{num:"05", name:"Statisch vs. Instanz",
+ concept:`<strong>Statisch</strong> (<code>static</code>): existiert 1× pro Klasse, Zugriff <code>Klasse.x</code>.<br><strong>Instanz</strong>: existiert 1× pro Objekt, Zugriff <code>objekt.x</code>.<br>Instanzvariablen-Name beginnt mit <code>m</code> (member): <code>mAge</code>.<br>Auto-Init: Instanz + statisch ja (int→0, double→0.0, boolean→false, Referenz→null). Lokale Variablen <strong>nein</strong>.`,
+ items:[
+  {q:"Wichtigste Unterschiede: statische Variablen vs. Instanzvariablen?", a:`Statisch: 1× pro Klasse, objektunabhängig. Instanz: 1× pro Objekt, an Objekt gebunden.`},
+  {q:"Wo werden statische und Instanzvariablen deklariert?", a:`Beide auf Klassenebene (außerhalb der Methoden). Statische zusätzlich mit <code>static</code>.`},
+  {q:"Wie wird auf statische / Instanzvariablen zugegriffen?", a:`Statisch: <code>Klassenname.variable</code>. Instanz: <code>objekt.variable</code> (bzw. <code>this.variable</code>).`},
+  {q:"Namenskonvention für Instanzvariablen?", a:`Beginnen mit kleinem <code>m</code>, dann CamelCase, z. B. <code>mName</code>.`},
+  {q:"Wofür steht das m am Namensanfang?", a:`Für <strong>member</strong> (Membervariable).`},
+  {q:"Zwei Synonyme für Instanzvariable?", a:`Attribut, Membervariable (auch: Objektvariable).`},
+  {q:"Wann statische Variable, wann Instanzvariable?", a:`Statisch: Wert für alle Objekte gleich. Instanz: jedes Objekt hat eigenen Wert.`},
+  {q:"Mit welchem Wert werden statische und Instanzvariablen automatisch initialisiert?", a:`int→0, double→0.0, boolean→false, Referenztypen→null.`},
+  {q:"Werden lokale Variablen automatisch initialisiert?", a:`Nein.`},
+  {q:"Wichtigste Unterschiede: statische Methoden vs. Instanzmethoden?", a:`Statisch: über Klasse aufrufbar, kein <code>this</code>. Instanz: über Objekt aufrufbar, hat <code>this</code>.`},
+  {q:"Wo werden statische Methoden / Instanzmethoden definiert?", a:`Beide auf Klassenebene. Statische zusätzlich mit <code>static</code>.`},
+  {q:"Auf welches Objekt zeigt this in einer Instanzmethode?", a:`Auf das Objekt, über das die Methode aufgerufen wurde.`},
+  {q:"Auf welches Objekt zeigt this in einer statischen Methode?", a:`Auf keins — <code>this</code> ist dort nicht verfügbar (Compilerfehler).`},
+  {q:"Warum Zähler/Nenner von Fraction als Instanzvariablen, nicht statisch?", a:`Weil jeder Bruch eigene Werte hat. Statisch wären sie für alle Brüche gleich.`},
+  {q:"Warum sind die Setter von Fraction private?", a:`Damit der Bruch immutable bleibt — Werte nur intern setzbar, nicht von außen.`},
+ ]},
+{num:"06", name:"Konstruktoren",
+ concept:`Zweck: <strong>Instanzvariablen initialisieren</strong>. Heißt wie die Klasse, kein Rückgabetyp, wird automatisch bei <code>new</code> aufgerufen.<br>Copy-Konstruktor: nimmt Objekt der eigenen Klasse → <code>MyClass(MyClass m)</code>.`,
+ items:[
+  {q:"Wozu dient ein Konstruktor grundsätzlich?", a:`Zur Initialisierung der Instanzvariablen eines neuen Objekts.`},
+  {q:"Drei Unterschiede Konstruktor vs. andere Instanzmethoden?", a:`1. Heißt wie die Klasse. 2. Kein Rückgabetyp. 3. Wird automatisch bei <code>new</code> aufgerufen.`},
+  {q:"Was ist ein Copy-Konstruktor?", a:`Ein Konstruktor, der ein Objekt der eigenen Klasse erhält und ein wertgleiches Objekt erzeugt.`},
+  {q:"Kopf des Copy-Konstruktors von MyClass?", a:`<code>public MyClass(MyClass m)</code>`},
+  {q:"Standard-Konstruktor von MyClass?", a:`<code>public MyClass() { }</code>`},
+  {q:"Regeln für expliziten Aufruf eines Konstruktors der gleichen Klasse?", a:`<code>this(...)</code> muss die erste Anweisung im Konstruktor sein.`},
+  {q:"Wann erstellt Java einen Konstruktor und welche Eigenschaften hat er?", a:`Wenn keiner definiert ist: ein parameterloser Standardkonstruktor mit leerem Körper.`},
+ ]},
+{num:"07", name:"Kapselung & final",
+ concept:`<strong>Kapselung</strong>: Attribute <code>private</code>, Zugriff nur über Getter/Setter.<br><code>final</code> bei Variable = unveränderbar → Konstante.`,
+ items:[
+  {q:"Was versteht man unter Kapselung?", a:`Verbergen von Attributen (<code>private</code>), Zugriff nur über Getter/Setter.`},
+  {q:"Wozu dient final bei einer Variablendeklaration?", a:`Der Wert kann nach Initialisierung nicht mehr geändert werden → Konstante.`},
+ ]},
+{num:"08", name:"Zugriffsmodifizierer",
+ concept:`<code>public</code> = überall · <code>private</code> = nur eigene Klasse · <code>protected</code> = gleiches Paket + Unterklassen.`,
+ items:[
+  {q:"Was bewirkt public bei einer Variablen?", a:`Zugriff von überall.`},
+  {q:"Was bewirkt private bei einer Variablen?", a:`Zugriff nur innerhalb der definierenden Klasse.`},
+  {q:"Was bewirkt protected bei einer Variablen?", a:`Zugriff aus dem gleichen Paket und aus Unterklassen.`},
+ ]},
+{num:"09", name:"Polymorphismus",
+ concept:`2 Formen: <strong>Compile-Time</strong> = Überladen (gleicher Name, andere Parameterliste). <strong>Runtime</strong> = Überschreiben (gleiche Signatur in Unterklasse) + <code>@Override</code>.`,
+ items:[
+  {q:"Welche beiden Formen von Polymorphismus gibt es?", a:`Compile-Time (Überladen) und Runtime (Überschreiben).`},
+  {q:"Wie wird Compile-Time-Polymorphismus umgesetzt?", a:`Durch Überladen von Methoden.`},
+  {q:"Wie wird Run-Time-Polymorphismus umgesetzt?", a:`Durch Überschreiben + dynamisches Binden.`},
+  {q:"Was versteht man unter Überladen?", a:`Mehrere Methoden gleichen Namens, die sich in der Parameterliste unterscheiden.`},
+  {q:"Was ist beim Überladen zu beachten?", a:`Die Parameterliste muss sich unterscheiden — anderer Rückgabetyp allein reicht nicht.`},
+  {q:"Was versteht man unter Überschreiben?", a:`Eine geerbte Methode wird in der Unterklasse mit gleicher Signatur neu definiert.`},
+  {q:"Welche Annotation kennengelernt? / Womit wird eine überschreibende Methode versehen?", a:`<code>@Override</code>`},
+  {q:"Wozu dient die Annotation @Override?", a:`Der Compiler prüft, dass wirklich eine geerbte Methode überschrieben wird (erkennt Tippfehler).`},
+ ]},
+{num:"10", name:"Vererbung",
+ concept:`Neue Klasse übernimmt Attribute/Methoden: <code>class N extends C</code>.<br>Konstruktoren werden <strong>nicht</strong> vererbt. <code>super(...)</code> ruft Oberklassen-Konstruktor auf (erste Anweisung).<br>Alles erbt von <code>Object</code> → daher hat jede Klasse <code>toString</code> + <code>equals</code>.`,
+ items:[
+  {q:"Was versteht man unter Vererbung?", a:`Eine neue Klasse besitzt alle Attribute und Methoden einer vorhandenen Klasse und kann sie erweitern.`},
+  {q:"Kopf einer Klasse MyClass, die von SuperClass erbt?", a:`<code>class MyClass extends SuperClass</code>`},
+  {q:"Zwei Synonyme für Oberklasse?", a:`Basisklasse, Superklasse.`},
+  {q:"Was gilt für die Vererbung von Konstruktoren?", a:`Konstruktoren werden nicht vererbt.`},
+  {q:"Wozu dient super?", a:`Zugriff auf Methoden/Variablen der Oberklasse und Aufruf von deren Konstruktoren.`},
+  {q:"Regeln für den expliziten Aufruf eines Konstruktors der Oberklasse?", a:`<code>super(...)</code> muss die erste Anweisung im Konstruktor sein.`},
+  {q:"Warum besitzt jede Klasse toString und equals?", a:`Weil jede Klasse von <code>Object</code> erbt, das diese Methoden definiert.`},
+  {q:"Wie heißt die Klasse an der Wurzel der Vererbungshierarchie?", a:`<code>Object</code>`},
+  {q:"Aufgabe der Methode toString?", a:`Liefert eine String-Darstellung des Objekts.`},
+  {q:"Aufgabe der Methode equals?", a:`Prüft, ob zwei Objekte wertgleich sind.`},
+ ]},
+{num:"11", name:"printf · null · Datentyp",
+ concept:`<code>printf</code>: 1. Parameter = Formatstring (z. B. <code>"%s %d\\n"</code>), danach beliebig viele Argumente.<br><strong>null</strong>: Wert für Referenzvariablen = "zeigt auf kein Objekt".<br><strong>Datentyp</strong> = Werte (→ Instanzvariablen) + Operationen (→ Methoden). Immutable = nach Erzeugung unveränderbar.`,
+ items:[
+  {q:"Wie sieht der erste Parameter von printf aus?", a:`Ein Formatstring, z. B. <code>"Name: %s, Alter: %d\\n"</code>.`},
+  {q:"Wie viele Parameter hat printf?", a:`Variabel: mindestens 1 (Formatstring) + beliebig viele weitere.`},
+  {q:"Was ist null und wozu dient null?", a:`Wert für Referenzvariablen, der bedeutet: zeigt auf kein Objekt.`},
+  {q:"Welche beiden Bestandteile gehören zu einem Datentyp, wie in Java realisiert?", a:`1. Menge von Werten → Instanzvariablen. 2. Operationen → Methoden.`},
+  {q:"Was ist ein immutable Datentyp?", a:`Ein Datentyp, dessen Objekte nach Erzeugung nicht mehr verändert werden können (z. B. String, BigInteger).`},
+ ]},
+{num:"12", name:"BigInteger",
+ concept:`Für ganze Zahlen <strong>beliebiger Größe</strong> (kein Überlauf), immutable.<br><code>add subtract multiply divide negate mod compareTo signum</code><br><code>valueOf</code> (statisch, aus long), <code>new BigInteger("123")</code> (aus String).`,
+ items:[
+  {q:"Wozu dient BigInteger grundsätzlich?", a:`Für ganzzahlige Berechnungen beliebiger Größe ohne Überlauf.`},
+  {q:"Ausdruck, der zwei BigInteger addiert?", a:`<code>a.add(b)</code>`},
+  {q:"Methode zur Subtraktion?", a:`<code>subtract</code>`},
+  {q:"Methode zum Vorzeichenwechsel?", a:`<code>negate</code>`},
+  {q:"Methode für den Rest der ganzzahligen Division?", a:`<code>mod</code>`},
+  {q:"Methode für Vergleiche zweier BigInteger?", a:`<code>compareTo</code>`},
+  {q:"Welche Werte liefert signum und was bedeuten sie?", a:`−1 (negativ), 0 (null), +1 (positiv).`},
+  {q:"Welche Werte liefert compareTo und was bedeuten sie?", a:`Negativ (kleiner), 0 (gleich), positiv (größer).`},
+  {q:"Wozu dient valueOf bei BigInteger? Statisch oder Instanz?", a:`Erzeugt aus einem long ein BigInteger. Statische Methode.`},
+  {q:"Wie erzeugt man aus einem String ein BigInteger?", a:`<code>new BigInteger("123")</code>`},
+ ]},
+{num:"13", name:"Aufzählungstypen (Enums)",
+ concept:`Datentyp mit endlich vielen festen Werten: <code>enum Color { RED, GREEN }</code>.<br>Konstruktor implizit <strong>private</strong>. Jedes Enum hat: <code>values()</code> (Array aller Werte) + <code>valueOf("RED")</code> (String → Wert).`,
+ items:[
+  {q:"Was ist ein Aufzählungstyp?", a:`Ein Datentyp mit endlich vielen vordefinierten Werten.`},
+  {q:"Beispiel für einen Aufzählungstyp mit zwei Werten?", a:`<code>public enum Color { RED, GREEN }</code>`},
+  {q:"Sichtbarkeit des Konstruktors eines Aufzählungstyps?", a:`Implizit <code>private</code>.`},
+  {q:"Zwei statische Funktionen, die jeder Aufzählungstyp besitzt?", a:`<code>values()</code> und <code>valueOf(String)</code>.`},
+  {q:"Welche Funktion liefert ein Array aller Werte?", a:`<code>values()</code>`},
+  {q:"Was leistet valueOf eines Aufzählungstyps?", a:`Wandelt einen String in den passenden Enum-Wert um.`},
+ ]},
+{num:"14", name:"Brüche rechnen",
+ concept:`Addieren: <code>a/b + c/d = (a·d + b·c)/(b·d)</code> · Multiplizieren: <code>(a·c)/(b·d)</code> · Dividieren: mit Kehrwert multiplizieren <code>(a·d)/(b·c)</code>.`,
+ items:[
+  {q:"Wie addiert, multipliziert und dividiert man zwei Brüche?", a:`Addieren: <code>a/b + c/d = (a·d + b·c)/(b·d)</code><br>Multiplizieren: <code>a/b · c/d = (a·c)/(b·d)</code><br>Dividieren: <code>a/b ÷ c/d = (a·d)/(b·c)</code> (mit Kehrwert multiplizieren)`},
+ ]},
+{num:"15", name:"Exceptions",
+ concept:`Laufzeitfehler, technisch = Objekte der Klasse <code>Exception</code> (oder Unterklasse). Auslösen = <strong>werfen</strong> (<code>throw</code>).<br><code>try { } catch (Exception e) { }</code> · <code>finally</code> läuft immer.<br><strong>Checked</strong>: erbt von Exception, nicht von RuntimeException → muss behandelt werden. <strong>Unchecked</strong>: erbt von RuntimeException → muss nicht.`,
+ items:[
+  {q:"Was versteht man unter einer Exception?", a:`Ein Fehler, der zur Laufzeit auftritt und auf den reagiert werden sollte.`},
+  {q:"Was sind Exceptions in Java technisch?", a:`Objekte der Klasse <code>Exception</code> oder einer abgeleiteten Klasse.`},
+  {q:"Fachbegriff für das Auslösen einer Exception?", a:`Werfen (throw).`},
+  {q:"Anweisung, die eine Exception vom Typ Exception wirft?", a:`<code>throw new Exception("Nachricht");</code>`},
+  {q:"Wie reagiert Java standardmäßig auf eine Exception?", a:`Programmabbruch mit Ausgabe des Stacktrace.`},
+  {q:"Anweisung zum Abfangen einer Exception?", a:`<code>try { ... } catch (Exception e) { ... }</code>`},
+  {q:"Wozu dient der finally-Block?", a:`Enthält Code, der in jedem Fall ausgeführt wird (mit oder ohne Exception).`},
+  {q:"Was versteht man unter Eskalation einer Exception?", a:`Eine nicht abgefangene Exception wandert im Aufruf-Stack nach oben, bis sie abgefangen wird.`},
+  {q:"Was sind checked Exceptions?", a:`Exceptions, die nicht von RuntimeException erben; werden zur Compile-Zeit geprüft.`},
+  {q:"Was sind unchecked Exceptions?", a:`RuntimeException und deren Unterklassen; keine Behandlungspflicht.`},
+  {q:"Beispiele für checked Exceptions?", a:`<code>IOException</code>, <code>FileNotFoundException</code>, <code>SQLException</code>.`},
+  {q:"Beispiele für unchecked Exceptions?", a:`<code>NullPointerException</code>, <code>ArrayIndexOutOfBoundsException</code>, <code>ArithmeticException</code>.`},
+  {q:"Wie muss ein Programmierer mit checked Exceptions umgehen?", a:`Entweder abfangen (try-catch) oder mit <code>throws</code> deklarieren.`},
+  {q:"Kopf einer Methode, in der eine Exception deklariert wird?", a:`<code>public void myMethod() throws IOException</code>`},
+  {q:"Wie definiert man eine eigene Exception-Klasse?", a:`Eine Klasse, die von <code>Exception</code> (oder Unterklasse) erbt: <code>class MyException extends Exception { }</code>`},
+  {q:"Wozu dient getMessage?", a:`Liefert den Fehlertext der Exception zurück.`},
+  {q:"Wozu dient printStackTrace?", a:`Gibt den Aufruf-Stack (Fehlerverlauf) auf der Konsole aus.`},
+ ]},
+{num:"16", name:"Interfaces & abstrakte Klassen",
+ concept:`Beide: nicht instanziierbar, können abstrakte Methoden haben.<br><strong>Interface</strong>: keine Instanzvariablen, kein Konstruktor, mehrere implementierbar. Klasse <em>implementiert</em> es.<br><strong>Abstrakte Klasse</strong>: Instanzvariablen + Konstruktor möglich, nur Einfachvererbung.<br><code>final</code> Klasse = nicht ableitbar.`,
+ items:[
+  {q:"Unterschiede und Gemeinsamkeiten von Interfaces und abstrakten Klassen?", a:`Gemeinsam: nicht instanziierbar, abstrakte Methoden möglich. Interface: keine Instanzvariablen/Konstruktor, mehrere implementierbar. Abstrakte Klasse: Instanzvariablen + Konstruktor, nur Einfachvererbung.`},
+  {q:"Was versteht man unter Mehrfachvererbung?", a:`Eine Klasse erbt von mehreren Klassen gleichzeitig.`},
+  {q:"Ist Mehrfachvererbung in Java möglich?", a:`Nein (für Klassen). Aber eine Klasse kann mehrere Interfaces implementieren.`},
+  {q:"Kann eine Java-Klasse mehrere Interfaces implementieren?", a:`Ja.`},
+  {q:'Ist "Eine Klasse erbt von einem Interface" korrekt?', a:`Nein — korrekt: "Eine Klasse implementiert ein Interface."`},
+  {q:'Ist "Eine Klasse implementiert ein Interface" korrekt?', a:`Ja.`},
+  {q:"Einschränkung, wenn eine Klasse mehrere Interfaces implementiert?", a:`Die Interfaces dürfen nicht die gleiche Methode mit unterschiedlichem Rückgabetyp deklarieren.`},
+  {q:"Was bewirkt final bei einer Klassendefinition?", a:`Die Klasse kann nicht abgeleitet werden (keine Unterklassen).`},
+  {q:"Kann ein Interface instanziiert werden?", a:`Nein.`},
+  {q:"Kann eine abstrakte Klasse instanziiert werden?", a:`Nein.`},
+  {q:"Kann ein Interface einen Konstruktor enthalten?", a:`Nein.`},
+  {q:"Kann eine abstrakte Klasse einen Konstruktor enthalten?", a:`Ja.`},
+ ]},
+];
+
+const KEY="prg2_progress_v1";
+let state={};
+try{ state=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ state={}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+let filter="all";
+let ids=[];
+DATA.forEach((c,ci)=>c.items.forEach((it,ii)=>{ it._id=ci+"_"+ii; ids.push(it._id); }));
+
+const content=document.getElementById('content');
+const toc=document.getElementById('toc');
+
+function passes(id){
+  if(filter==="all") return true;
+  if(filter==="open") return state[id]!=="known";
+  if(filter==="again") return state[id]==="again";
+}
+
+function build(){
+  toc.innerHTML=""; content.innerHTML="";
+  DATA.forEach((c,ci)=>{
+    const a=document.createElement('a');
+    a.href="#cat"+ci; a.textContent=c.name; toc.appendChild(a);
+    const visible=c.items.filter(it=>passes(it._id));
+    if(visible.length===0) return;
+    const sec=document.createElement('div');
+    sec.className="cat"; sec.id="cat"+ci;
+    const known=c.items.filter(it=>state[it._id]==="known").length;
+    sec.innerHTML=`<div class="cat-head">
+        <span class="cat-num">${c.num}</span>
+        <span class="cat-name">${c.name}</span>
+        <span class="cat-prog">${known}/${c.items.length}</span>
+      </div>${filter==="all"?`<div class="concept">${c.concept}</div>`:""}`;
+    visible.forEach(it=>sec.appendChild(cardEl(it)));
+    content.appendChild(sec);
+  });
+  document.getElementById('empty').style.display=content.children.length?"none":"block";
+  refreshStats();
+}
+
+function cardEl(it){
+  const st=state[it._id]||"";
+  const card=document.createElement('div');
+  card.className="card"+(st?" "+st:"");
+  const mark = st==="known"?"✓" : st==="again"?"↻" : "";
+  card.innerHTML=`
+    <div class="q">
+      <span class="tag">${mark}</span>
+      <span class="qt">${it.q}</span>
+      <span class="cue">ANTWORT</span>
+    </div>
+    <div class="ans"><div class="ans-inner"><div class="body">${it.a}
+      <div class="grade">
+        <button class="gbtn g-known${st==="known"?" sel":""}">Sitzt ✓</button>
+        <button class="gbtn g-again${st==="again"?" sel":""}">Nochmal ↻</button>
+      </div>
+    </div></div></div>`;
+  card.querySelector('.q').addEventListener('click',()=>card.classList.toggle('open'));
+  card.querySelector('.g-known').addEventListener('click',e=>{e.stopPropagation();grade(it._id,"known");});
+  card.querySelector('.g-again').addEventListener('click',e=>{e.stopPropagation();grade(it._id,"again");});
+  return card;
+}
+
+function grade(id,val){ state[id]= state[id]===val ? "" : val; save(); build(); }
+
+function refreshStats(){
+  const total=ids.length;
+  const known=ids.filter(i=>state[i]==="known").length;
+  const open=ids.filter(i=>state[i]!=="known").length;
+  const again=ids.filter(i=>state[i]==="again").length;
+  document.getElementById('s-known').textContent=known;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('c-all').textContent=total;
+  document.getElementById('c-open').textContent=open;
+  document.getElementById('c-again').textContent=again;
+  document.getElementById('barfill').style.width=(total?Math.round(known/total*100):0)+"%";
+}
+
+document.querySelectorAll('.chip').forEach(ch=>{
+  ch.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    ch.classList.add('on'); filter=ch.dataset.f; build();
+  });
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  if(confirm("Gesamten Lernfortschritt zurücksetzen?")){ state={}; save(); build(); }
+});
+
+build();
+</script>
+</body>
+</html>
